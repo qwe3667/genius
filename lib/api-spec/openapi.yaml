@@ -1,0 +1,464 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Xelium - Genius Training API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication
+  - name: theories
+    description: Theory of the Day debate
+  - name: stories
+    description: Creative Stories
+  - name: reports
+    description: AI intelligence reports
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "200":
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid input or username taken
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login with username and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /theories/debate:
+    post:
+      operationId: debateTheory
+      tags: [theories]
+      summary: Submit a theory for AI debate between defender and attacker agents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DebateRequest"
+      responses:
+        "200":
+          description: Debate result with messages and rating
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DebateResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stories/rate:
+    post:
+      operationId: rateStory
+      tags: [stories]
+      summary: Rate a creative story for creativity, originality, and narrative quality
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RateStoryRequest"
+      responses:
+        "200":
+          description: Story rating and feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoryRating"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /reports/generate:
+    post:
+      operationId: generateReport
+      tags: [reports]
+      summary: Generate an AI intelligence report based on user activity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateReportRequest"
+      responses:
+        "200":
+          description: Generated intelligence report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntelligenceReport"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        displayName:
+          type: string
+      required:
+        - username
+        - password
+        - displayName
+
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        userId:
+          type: string
+        username:
+          type: string
+        displayName:
+          type: string
+        token:
+          type: string
+      required:
+        - userId
+        - username
+        - displayName
+        - token
+
+    DebateRequest:
+      type: object
+      properties:
+        userId:
+          type: string
+        theory:
+          type: string
+        subject:
+          type: string
+          description: Optional subject category (science, philosophy, etc.)
+      required:
+        - userId
+        - theory
+
+    DebateMessage:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [defender, attacker]
+        content:
+          type: string
+        round:
+          type: integer
+      required:
+        - role
+        - content
+        - round
+
+    TheoryRating:
+      type: object
+      properties:
+        score:
+          type: integer
+          minimum: 1
+          maximum: 100
+        originality:
+          type: integer
+          minimum: 1
+          maximum: 10
+        depth:
+          type: integer
+          minimum: 1
+          maximum: 10
+        potential:
+          type: integer
+          minimum: 1
+          maximum: 10
+        verdict:
+          type: string
+        isGeniusLevel:
+          type: boolean
+      required:
+        - score
+        - originality
+        - depth
+        - potential
+        - verdict
+        - isGeniusLevel
+
+    DebateResponse:
+      type: object
+      properties:
+        debateId:
+          type: string
+        theory:
+          type: string
+        subject:
+          type: string
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/DebateMessage"
+        conclusion:
+          type: string
+        rating:
+          $ref: "#/components/schemas/TheoryRating"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - debateId
+        - theory
+        - messages
+        - conclusion
+        - rating
+        - createdAt
+
+    RateStoryRequest:
+      type: object
+      properties:
+        userId:
+          type: string
+        storyId:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+      required:
+        - userId
+        - storyId
+        - title
+        - content
+
+    StoryRating:
+      type: object
+      properties:
+        score:
+          type: integer
+          minimum: 1
+          maximum: 100
+        creativity:
+          type: integer
+          minimum: 1
+          maximum: 10
+        narrative:
+          type: integer
+          minimum: 1
+          maximum: 10
+        originality:
+          type: integer
+          minimum: 1
+          maximum: 10
+        feedback:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        isGeniusLevel:
+          type: boolean
+      required:
+        - score
+        - creativity
+        - narrative
+        - originality
+        - feedback
+        - strengths
+        - improvements
+        - isGeniusLevel
+
+    GenerateReportRequest:
+      type: object
+      properties:
+        userId:
+          type: string
+        displayName:
+          type: string
+        theories:
+          type: array
+          items:
+            type: object
+            properties:
+              theory:
+                type: string
+              rating:
+                $ref: "#/components/schemas/TheoryRating"
+            required:
+              - theory
+              - rating
+        stories:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              rating:
+                $ref: "#/components/schemas/StoryRating"
+            required:
+              - title
+              - rating
+        streak:
+          type: integer
+        totalDays:
+          type: integer
+      required:
+        - userId
+        - displayName
+        - theories
+        - stories
+        - streak
+        - totalDays
+
+    IntelligenceReport:
+      type: object
+      properties:
+        iqEstimate:
+          type: integer
+        intellectualLevel:
+          type: string
+          enum:
+            [
+              Developing,
+              Competent,
+              Advanced,
+              Exceptional,
+              Genius,
+              Super Genius,
+            ]
+        summary:
+          type: string
+        analyticalStrength:
+          type: integer
+          minimum: 1
+          maximum: 10
+        creativeStrength:
+          type: integer
+          minimum: 1
+          maximum: 10
+        consistencyScore:
+          type: integer
+          minimum: 1
+          maximum: 10
+        improvements:
+          type: array
+          items:
+            type: string
+        achievements:
+          type: array
+          items:
+            type: string
+        isSuperGenius:
+          type: boolean
+        superGeniusReason:
+          type: string
+        generatedAt:
+          type: string
+          format: date-time
+      required:
+        - iqEstimate
+        - intellectualLevel
+        - summary
+        - analyticalStrength
+        - creativeStrength
+        - consistencyScore
+        - improvements
+        - achievements
+        - isSuperGenius
+        - generatedAt

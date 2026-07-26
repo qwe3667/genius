@@ -1,0 +1,44 @@
+modules = ["nodejs-24"]
+
+[deployment]
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
+[agent]
+stack = "PNPM_WORKSPACE"
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+FIREBASE_API_KEY = "AIzaSyBNmixkkMHhs9XmVgmRaE_Q5ZdfwZPQanM"
+FIREBASE_APP_ID = "1:109363071765:web:ff04da83e7d5ce77af371c"
+FIREBASE_AUTH_DOMAIN = "theorist-a485b.firebaseapp.com"
+FIREBASE_MESSAGING_SENDER_ID = "109363071765"
+FIREBASE_PROJECT_ID = "theorist-a485b"
+FIREBASE_STORAGE_BUCKET = "theorist-a485b.firebasestorage.app"
+VITE_FIREBASE_API_KEY = "AIzaSyBNmixkkMHhs9XmVgmRaE_Q5ZdfwZPQanM"
+VITE_FIREBASE_APP_ID = "1:109363071765:web:ff04da83e7d5ce77af371c"
+VITE_FIREBASE_AUTH_DOMAIN = "theorist-a485b.firebaseapp.com"
+VITE_FIREBASE_MESSAGING_SENDER_ID = "109363071765"
+VITE_FIREBASE_PROJECT_ID = "theorist-a485b"
+VITE_FIREBASE_STORAGE_BUCKET = "theorist-a485b.firebasestorage.app"
+ADMIN_SECRET = "xelium_admin_2025"
+EXPO_PUBLIC_FIREBASE_API_KEY = "AIzaSyBNmixkkMHhs9XmVgmRaE_Q5ZdfwZPQanM"
+EXPO_PUBLIC_FIREBASE_APP_ID = "1:109363071765:web:ff04da83e7d5ce77af371c"
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN = "theorist-a485b.firebaseapp.com"
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID = "109363071765"
+EXPO_PUBLIC_FIREBASE_PROJECT_ID = "theorist-a485b"
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET = "theorist-a485b.firebasestorage.app"
+EXPO_PUBLIC_DOMAIN = "c7a6e805-78eb-464d-a264-67f498cd3aef-00-1ew8slxdb2bo4.pike.replit.dev"
